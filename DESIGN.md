@@ -333,6 +333,11 @@ Log any skill whose success rate drops >10% - regression could be caused by a co
 **7. Skill bloat/usage monitoring**
 Monitor skill usage over time - skills that are used too often and skills that are seldom used are both potentially problematic.
 *Catches:* skills that are never used and skills that are used too often.
+
+**8. Skill success rate under UI perturbations**
+Apply random offsets to UI element positions (e.g. +/-20px) and verify adapter selectors still locate targets.
+Target: >90% pass rate.
+*Catches:* over-fitted selectors that break on resolution changes or minor UI patches.
 ---
 
 ## What Was Not Built and Why
