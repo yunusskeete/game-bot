@@ -1,0 +1,45 @@
+id: equip_item
+name: Equip Item from Inventory
+description: Equips a selected item from the inventory to the active or equipment slot
+tags: [inventory, equipment, combat, item]
+
+preconditions:
+  in_game: true
+  inventory_open: true
+  item_in_inventory: true
+  item_selected: true       # produced by select_item skill;
+                            # requires: [open_inventory, select_item] enforces
+                            # the chain — planner builds it automatically
+
+hard_fail_preconditions:
+  - item_in_inventory       # can't equip what isn't there; zeroes score
+
+postconditions:
+  item_equipped: true
+  inventory_open: true      # inventory typically stays open after equipping
+
+requires: [open_inventory, select_item]
+conflicts_with: []
+
+required_observations: [inventory_item_list, equipment_slot_state]
+goal_params:
+  - item_name               # e.g. "iron_sword"
+  - slot                    # optional: "main_hand", "off_hand", "armor"
+
+
+failure_modes:
+  - pattern: "item not equippable in target slot"
+    recovery: "abort"
+    is_hard_fail: true
+  - pattern: "item disappeared from inventory during execution"
+    recovery: "re-scan inventory"
+    is_hard_fail: false
+  - pattern: "equip animation not completing"
+    recovery: "wait 500ms then verify postcondition"
+    is_hard_fail: false
+
+max_retries: 2
+status: validated
+success_rate: 0.86
+game_coverage: [game_a]
+version: "0.0.1"

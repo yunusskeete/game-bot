@@ -1,0 +1,37 @@
+id: open_inventory
+name: Open Inventory
+description: Opens the player's inventory screen to access items
+tags: [inventory, ui, navigation]
+
+preconditions:
+  in_game: true
+  inventory_open: false
+  any_menu_open: false    # detecting "all menus closed" is hard under partial
+                          # observability; the adapter's observation_map points
+                          # to a game-specific "no_overlay_visible" detector
+
+hard_fail_preconditions: []  # no precondition makes this categorically impossible;
+                              # worst case we return_to_known_state and retry
+
+postconditions:
+  inventory_open: true
+
+requires: []
+conflicts_with: [open_map, open_quest_log, open_shop]
+
+required_observations: [inventory_panel_visible]
+goal_params: []
+
+failure_modes:
+  - pattern: "menu already open"
+    recovery: "close_current_menu"
+    is_hard_fail: false
+  - pattern: "timeout — inventory did not appear"
+    recovery: "return_to_known_state"
+    is_hard_fail: false
+
+max_retries: 2
+status: library
+success_rate: 0.94
+game_coverage: [game_a, game_b]
+version: "0.0.1"

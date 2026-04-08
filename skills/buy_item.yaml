@@ -1,0 +1,44 @@
+id: buy_item
+name: Buy Item from Shop
+description: Purchases a specific item from a shop or merchant interface
+tags: [shop, economy, item, purchase]
+
+preconditions:
+  in_game: true
+  shop_open: true           # hard-fail: buying without a shop open is impossible
+  sufficient_currency: true # hard-fail: cannot succeed without enough funds
+  item_available: true      # item must exist in current shop inventory
+
+hard_fail_preconditions:
+  - shop_open               # zeroes score in rank_skills if not met
+  - sufficient_currency     # zeroes score in rank_skills if not met
+
+postconditions:
+  item_in_inventory: true   # planner uses this to chain skills
+  currency_decreased: true  # side-effect; inferred, not directly observed
+
+requires: [open_shop]
+conflicts_with: []
+
+required_observations: [shop_panel_visible, item_price_text, currency_display]
+goal_params:
+  - item_name               # e.g. "health_potion"
+  - quantity                # e.g. 1
+
+
+failure_modes:
+  - pattern: "insufficient currency"
+    recovery: "abort"
+    is_hard_fail: true
+  - pattern: "item not found in shop"
+    recovery: "scroll_shop_inventory"
+    is_hard_fail: false
+  - pattern: "confirmation dialog not appearing"
+    recovery: "click_buy_button again after 1s delay"
+    is_hard_fail: false
+
+max_retries: 2
+status: library
+success_rate: 0.91
+game_coverage: [game_a]     # not yet validated in game_b
+version: "0.0.1"

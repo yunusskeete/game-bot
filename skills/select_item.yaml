@@ -1,0 +1,37 @@
+id: select_item
+name: Select Item in Inventory
+description: Highlights or focuses a specific item in the open inventory list
+tags: [inventory, navigation, item]
+
+preconditions:
+  in_game: true
+  inventory_open: true
+  item_in_inventory: true
+
+hard_fail_preconditions: []  # item_in_inventory failure is recoverable
+                              # (scroll and retry), so not hard-fail here
+
+postconditions:
+  item_selected: true
+
+requires: [open_inventory]
+conflicts_with: []
+
+required_observations: [inventory_item_list, item_highlight_state]
+goal_params:
+  - item_name                 # e.g. "iron_sword"
+
+
+failure_modes:
+  - pattern: "item not found in inventory list"
+    recovery: "scroll_inventory"
+    is_hard_fail: false
+  - pattern: "selection highlight not appearing"
+    recovery: "return_to_known_state"
+    is_hard_fail: false
+
+max_retries: 2
+status: validated
+success_rate: 0.88
+game_coverage: [game_a]
+version: "0.0.1"
